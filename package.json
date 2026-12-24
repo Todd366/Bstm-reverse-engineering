@@ -360,7 +360,8 @@
     "lint:typed": "node scripts/ci/static-check-report.mjs typed-lint",
     "knip:production": "node scripts/ci/production-reachability-report.mjs",
     "bstm:doctor": "node scripts/bstm/doctor.mjs",
-    "bstm:analyze": "node scripts/bstm/analyze.mjs"
+    "bstm:analyze": "node scripts/bstm/analyze.mjs",
+    "bstm:surface": "node scripts/bstm/surface.mjs"
   },
   "lint-staged": {
     "*.{cjs,cts,js,jsx,mjs,mts,ts,tsx}": [
