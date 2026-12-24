@@ -1,0 +1,7 @@
+{
+  "name": "BSTM Reverse Engineering",
+  "shortName": "BSTM-RE",
+  "owner": "Botswana Smart Tech Makers",
+  "upstream": { "package": "rea-agents", "version": "6.9.0", "license": "MIT" },
+  "theme": { "teal": "#00708f", "green": "#0d5b3a", "bg": "#f3f7f9" }
+}
