@@ -49,7 +49,8 @@ const PAGE = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="v
 const T={en:{save:"Save",del:"Delete",other:"Setswana",fail:"Could not save"},tn:{save:"Boloka",del:"Phimola",other:"English",fail:"Ga e a bolokega"}};
 let lang="en",cfg;
 const $=(id)=>document.getElementById(id),el=(t,x)=>{const e=document.createElement(t);if(x)e.textContent=x;return e};
-function build(){const f=$("form");f.textContent="";for(const n of cfg.fields){const l=el("label",n),i=el("input");i.name=n;l.append(i);f.append(l)}f.append(el("button",T[lang].save));$("lang").textContent=T[lang].other}
+const kind=(n)=>/date|day/.test(n)&&!/days/.test(n)?"date":/time/.test(n)?"time":/phone|cell/.test(n)?"tel":/email/.test(n)?"email":/price|amount|qty|quantity|total/.test(n)?"number":"text";
+function build(){const f=$("form");f.textContent="";for(const n of cfg.fields){const l=el("label",n),i=el("input");i.name=n;i.type=kind(n);if(i.type==="number")i.step="any";l.append(i);f.append(l)}f.append(el("button",T[lang].save));$("lang").textContent=T[lang].other}
 async function list(){const rows=await (await fetch("/api/items")).json(),box=$("list");box.textContent="";for(const r of rows.reverse()){const a=el("article");for(const n of cfg.fields)a.append(el("div",n+": "+r[n]));const b=el("button",T[lang].del);b.onclick=async()=>{await fetch("/api/items/"+r.id,{method:"DELETE"});list()};a.append(b);box.append(a)}}
 $("form").onsubmit=async(e)=>{e.preventDefault();const res=await fetch("/api/items",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});if(!res.ok)return alert(T[lang].fail);e.target.reset();list()};
 $("lang").onclick=()=>{lang=lang==="en"?"tn":"en";build();list()};
