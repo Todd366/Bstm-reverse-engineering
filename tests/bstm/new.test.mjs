@@ -1,0 +1,24 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { create } from "../../scripts/bstm/new.mjs";
+test("generated app saves, lists, deletes; no overwrite", async () => {
+  const base = mkdtempSync(join(tmpdir(), "bstm-"));
+  const dir = create("Salon Booking", ["name", "phone"], base);
+  assert.throws(() => create("Salon Booking", [], base), /exists/);
+  const { createServer } = await import(pathToFileURL(join(dir, "server.mjs")));
+  const s = createServer().listen(0, "127.0.0.1");
+  await new Promise((r) => s.once("listening", r));
+  const u = `http://127.0.0.1:${s.address().port}/api/items`;
+  const post = (b) => fetch(u, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) });
+  assert.equal((await post({})).status, 400);
+  const item = await (await post({ name: "Neo", phone: "71", x: 1 })).json();
+  assert.equal(item.x, undefined);
+  assert.equal((await (await fetch(u)).json()).length, 1);
+  await fetch(u + "/" + item.id, { method: "DELETE" });
+  assert.deepEqual(await (await fetch(u)).json(), []);
+  s.close(); s.closeAllConnections();
+});
